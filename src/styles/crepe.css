@@ -1,0 +1,181 @@
+/*
+ * Crepe palette + typography + RTL fixes.
+ *
+ * We deliberately DON'T import Crepe's frame.css/frame-dark.css. Those hard-bind
+ * the palette to `.milkdown`, which can't be toggled at runtime. Instead we
+ * define both palettes here, scoped by [data-theme], so the app's theme switch
+ * drives the editor too.
+ */
+
+.milkdown {
+  /* light */
+  --crepe-color-background: transparent;
+  --crepe-color-on-background: var(--text);
+  --crepe-color-surface: #ffffff;
+  --crepe-color-surface-low: #f1f2f5;
+  --crepe-color-on-surface: #1c1c1c;
+  --crepe-color-on-surface-variant: #4d4d4d;
+  --crepe-color-outline: #a8a8a8;
+  --crepe-color-primary: #2f6bff;
+  --crepe-color-secondary: #d7e0f7;
+  --crepe-color-on-secondary: #14224a;
+  --crepe-color-inverse: #f0f0f0;
+  --crepe-color-on-inverse: #1a1a1a;
+  --crepe-color-inline-code: #c0341d;
+  --crepe-color-error: #ba1a1a;
+  --crepe-color-hover: #eceef2;
+  --crepe-color-selected: #dbe4ff;
+  --crepe-color-inline-area: #e3e6ec;
+
+  --crepe-font-title: var(--font);
+  --crepe-font-default: var(--font);
+  --crepe-font-code: var(--font-mono);
+
+  --crepe-shadow-1: 0 1px 3px 1px rgba(0, 0, 0, 0.12), 0 1px 2px 0 rgba(0, 0, 0, 0.24);
+  --crepe-shadow-2: 0 2px 6px 2px rgba(0, 0, 0, 0.12), 0 1px 2px 0 rgba(0, 0, 0, 0.24);
+}
+
+[data-theme='dark'] .milkdown {
+  --crepe-color-background: transparent;
+  --crepe-color-on-background: var(--text);
+  --crepe-color-surface: #1b1e25;
+  --crepe-color-surface-low: #23272f;
+  --crepe-color-on-surface: #d1d1d1;
+  --crepe-color-on-surface-variant: #a9a9a9;
+  --crepe-color-outline: #6a707b;
+  --crepe-color-primary: #5b8dff;
+  --crepe-color-secondary: #2a3350;
+  --crepe-color-on-secondary: #cdd8ff;
+  --crepe-color-inverse: #e5e5e5;
+  --crepe-color-on-inverse: #2a2a2a;
+  --crepe-color-inline-code: #ff8a7a;
+  --crepe-color-error: #ff6666;
+  --crepe-color-hover: #262b34;
+  --crepe-color-selected: #2c3760;
+  --crepe-color-inline-area: #2b3038;
+
+  --crepe-shadow-1: 0 1px 2px 0 rgba(0, 0, 0, 0.5), 0 1px 3px 1px rgba(0, 0, 0, 0.35);
+  --crepe-shadow-2: 0 1px 2px 0 rgba(0, 0, 0, 0.5), 0 2px 6px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- editor layout ---------- */
+.editor-root {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.editor-root .milkdown {
+  width: 100%;
+}
+
+.editor-root .milkdown .ProseMirror {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 44px 40px 40vh;
+  font-size: 16.5px;
+  line-height: 2;
+  caret-color: var(--crepe-color-primary);
+}
+
+.editor-root .milkdown .ProseMirror:focus {
+  outline: none;
+}
+
+.editor-root .milkdown .ProseMirror h1,
+.editor-root .milkdown .ProseMirror h2,
+.editor-root .milkdown .ProseMirror h3,
+.editor-root .milkdown .ProseMirror h4 {
+  line-height: 1.6;
+  font-weight: 800;
+}
+
+/* ---------- per-block direction ---------- */
+/* Each top-level block carries its own `dir` (auto / rtl / ltr), applied as a
+   node decoration in ../lib/blockDir. Everything below uses *logical*
+   properties (inline-start/end, text-align:start) so it follows whatever
+   direction each block resolves to — including dir="auto", where the browser
+   picks the side from the block's own text. Physical left/right rules would
+   break there, since `dir="auto"` stays literally "auto" in the DOM. */
+
+/* blockquote accent bar + padding follow the block's own direction */
+.editor-root .milkdown .ProseMirror blockquote {
+  padding-left: 0;
+  padding-right: 0;
+  padding-inline-start: 40px;
+  padding-inline-end: 0;
+}
+.editor-root .milkdown .ProseMirror blockquote::before {
+  left: auto;
+  right: auto;
+  inset-inline-start: 0;
+}
+
+/* code blocks and inline CodeMirror always read left-to-right */
+.editor-root .milkdown .ProseMirror pre,
+.editor-root .milkdown .cm-editor,
+.editor-root .milkdown .cm-content {
+  direction: ltr;
+  text-align: left;
+}
+
+/* table cells align to the table's own reading direction */
+.editor-root .milkdown .ProseMirror th,
+.editor-root .milkdown .ProseMirror td {
+  text-align: start;
+}
+
+/* keep the list marker column from forcing digits awkwardly in RTL lists */
+.editor-root[dir='rtl'] .milkdown .milkdown-list-item-block li .label-wrapper .label {
+  text-align: left;
+}
+
+/* ---------- tables (clean, spreadsheet-like) ---------- */
+.editor-root .milkdown .ProseMirror table {
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.editor-root .milkdown .ProseMirror :is(th, td) {
+  border: 1px solid color-mix(in srgb, var(--crepe-color-outline) 65%, transparent);
+  padding: 8px 12px;
+  min-width: 64px;
+  vertical-align: top;
+  position: relative;
+  text-align: start;
+}
+/* header row stands out (GFM first row → <th>) */
+.editor-root .milkdown .ProseMirror th {
+  background: color-mix(in srgb, var(--crepe-color-on-surface) 8%, transparent);
+  font-weight: 700;
+}
+/* selected cells while operating on the table */
+.editor-root .milkdown .ProseMirror .selectedCell {
+  background: color-mix(in srgb, var(--crepe-color-primary) 15%, transparent);
+}
+/* native column-resize grip */
+.editor-root .milkdown .ProseMirror .column-resize-handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -2px;
+  width: 4px;
+  background: var(--crepe-color-primary);
+  opacity: 0.45;
+  cursor: col-resize;
+}
+/* let very wide tables scroll instead of overflowing the page */
+.editor-root .milkdown .milkdown-table-block,
+.editor-root .milkdown .tableWrapper {
+  overflow-x: auto;
+}
+
+/* Hide Crepe's finicky hover chrome (buggy add/remove buttons + drag handles).
+   The floating TableToolbar replaces it with reliable, discoverable controls. */
+.editor-root .milkdown .milkdown-table-block .button-group,
+.editor-root .milkdown .milkdown-table-block .cell-handle,
+.editor-root .milkdown .milkdown-table-block .line-handle,
+.editor-root .milkdown .milkdown-table-block .add-button,
+.editor-root .milkdown .milkdown-table-block .drag-preview {
+  display: none !important;
+}
